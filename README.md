@@ -1,47 +1,113 @@
 # MeetCal for WordPress
 
-Public source: [https://github.com/convertmax/meetcal_wordpress](https://github.com/convertmax/meetcal_wordpress)
+Let visitors book a meeting from your WordPress site. Add a booking link or display a MeetCal calendar directly on a page so visitors can choose a time without leaving your site.
 
-The plugin uses the hosted calendar's HTTPS booking page and its embed=1 and mc_origin parameters. It never loads a remote script, forwards marketing parameters or uses API keys. See readme.txt for configuration and service disclosures.
+Connect calendars for sales, support, or individual team members, then choose which one to show with a shortcode. No API key is required.
 
-## Insert the scheduler
+[Visit MeetCal](https://meetcal.ai/) · [Privacy policy](https://www.convertmax.io/privacy/) · [Terms of service](https://www.convertmax.io/terms/)
 
-In Settings → MeetCal, enter an alias and a calendar hostname in the empty row. Save and repeat for additional calendars. Choose one default. Previous verified calendars carry over as `main`. Unverified 1.0.0 hostnames require a save. The server calls only MeetCal’s public find_booking_page tool at save time. Verification confirms an active public calendar at that moment. It does not establish ownership or monitor subsequent domain changes.
+## What you can do
 
-Add a Shortcode block in the page editor or the Site Editor's template. Use `[meetcal mode="inline"]` for scheduling, `[meetcal]` for a link or `[meetcal label="Schedule a call"]` for custom text. Use `[meetcal calendar="sales" duration="15" mode="inline"]` to preselect 15 minutes. The other presets are 30 and 60. A missing alias produces no output. A classic PHP template can use the same shortcode.
+- Add a booking link to a post, page, or block theme template.
+- Embed a calendar with a booking link below it as a fallback.
+- Save multiple calendars and choose a default.
+- Use your own link text, such as “Schedule a demo.”
+- Suggest a 15-, 30-, or 60-minute meeting when that length is available.
 
-```php
-<?php
-if ( shortcode_exists( 'meetcal' ) ) {
-    echo do_shortcode( '[meetcal mode="inline"]' );
-}
-?>
-```
+## Before you start
 
-Inline scheduling requires a separate calendar hostname, an allowed parent origin and frame-src permission. The sandbox grants scripts, forms and same-origin access for the calendar's own API. Same-host calendars render only a link.
+You need WordPress 6.0 or later, PHP 8.2 or later, and an active MeetCal booking calendar. Have your calendar hostname ready—for example, `meet.example.com`.
 
-## Local verification
+The plugin connects your site to MeetCal. Availability and appointments are handled by the booking service, not stored in WordPress.
 
-Use Docker Compose v2, curl, Make and Python 3. Run these commands only against the dedicated test projects. The tests change options and uninstall and reinstall the plugin.
+## Install the plugin
 
-- `make package` builds dist/meetcal.zip from four allowlisted files. The build compares metadata and rejects common credential patterns.
-- `make test` starts MariaDB and WordPress at http://127.0.0.1:8896, installs the ZIP and checks PHP syntax, validation, permissions, shortcode behavior, rendered HTML and uninstall cleanup.
-- `make check` also downloads and runs WordPress Plugin Check.
-- `make test-beta` runs the integration suite in a separate project on port 8897. The beta tag may point to a release candidate or stable version. Check the printed version.
-- Run `npm ci` and `npx playwright install chromium` before `make browser`. Chromium exercises the real settings form and visitor page while blocking external connections. The WordPress server checks demo.meetcal.ai and a negative fixture against the public registry. A temporary test-only registry response supplies sales.example.com on the Docker site. It is removed after the browser run and excluded from both ZIPs. Use `make screenshots` for settings and link captures. To include the inline screenshot and a simulated booking, start `npm run dev -- --port 8801` from the sibling meetcal checkout in local demo mode and run `LOCAL_BOOKING=1 make screenshots` here. Playwright maps the WordPress page to an allowed demo origin and routes calendar requests to loopback.
-- `make down` stops the stable site. `make clean` removes **both test stacks and their databases**. Use fresh volumes when changing the WordPress image.
+1. In your WordPress dashboard, go to **Plugins → Add New Plugin → Upload Plugin**.
+2. Select the installable `meetcal.zip` package and click **Install Now**.
+3. Activate **MeetCal**.
 
-The disposable administrator is localadmin with password localtest. Keep the test servers bound to loopback.
+The GitHub source archive is not the packaged `meetcal.zip`. If you are installing from source, see the [packaging instructions](CONTRIBUTING.md#build-the-plugin-package).
 
-## Release checklist
+## Connect your calendars
 
-1. Confirm the submitting WordPress.org account, contributor handle, branding rights and slug. The plugin credits cbconvertmax and requests the meetcal slug. Keep the plugin header, stable tag and changelog in sync.
-2. Run the checks above. Validate readme.txt at https://wordpress.org/plugins/developers/readme-validator/ and verify the service links.
-3. On an HTTPS staging site allowed in MeetCal, use a verified hostname. Test both shortcodes on desktop and mobile. Confirm availability loads and the fallback link works. Only complete a booking with a dedicated test calendar.
-4. Submit dist/meetcal.zip at https://wordpress.org/plugins/developers/add/ and provide a working review calendar. After approval, publish the ZIP contents in trunk and the matching version tag. Copy wporg-assets images separately to the top-level SVN assets directory.
+1. Open **Settings → MeetCal** in your WordPress dashboard.
+2. In the empty row, enter an **alias** and your **calendar hostname**. An alias is a short name you use in shortcodes, such as `sales` or `support`.
+3. Select a default calendar and click **Save Changes**. MeetCal checks that each hostname belongs to an active public calendar.
+4. To add another calendar, fill in the new empty row and save again.
 
-The icons and banners use the existing MeetCal brand artwork. Test fixtures, screenshots and development tools stay outside the upload.
+Use a hostname such as `meet.example.com`, without a page path, port, or query string. Each alias must be unique, start with a letter, and contain no more than 40 letters, digits, hyphens, or underscores.
 
-## Directory artwork
+Your default calendar is used whenever a shortcode does not specify an alias.
 
-Run `make release` to validate image sizes and screenshot numbering, then build both archives. Only dist/meetcal.zip is installable. The separate dist/meetcal-wporg-assets.zip contains the SVN assets directory with normal and high-density icons and banners, plus four numbered screenshots corresponding to readme.txt. Extract it at the approved plugin SVN root. Check the rendered screenshots after each capture.
+![MeetCal settings with calendar aliases, a default calendar, and shortcodes](wporg-assets/screenshot-2.png)
+
+## Add booking to a page
+
+Open a post or page in the WordPress editor and add a **Shortcode** block. Paste one of the examples below, replacing `sales` or `support` with an alias you saved in Settings → MeetCal.
+
+| What you want | Shortcode |
+|---|---|
+| Link to your default calendar | `[meetcal]` |
+| Use your own link text | `[meetcal label="Schedule a call"]` |
+| Link to a specific calendar | `[meetcal calendar="sales" label="Schedule a demo"]` |
+| Suggest a 15-minute support call | `[meetcal calendar="support" duration="15"]` |
+| Embed your default calendar | `[meetcal mode="inline"]` |
+| Embed a sales calendar and suggest 30 minutes | `[meetcal calendar="sales" mode="inline" duration="30"]` |
+
+The default link text is “Book a meeting.” Meeting lengths can be `15`, `30`, or `60` minutes. If the requested length is available, it is selected when the calendar opens. Visitors can change it. Leave out `duration` to use the calendar’s usual selection.
+
+You can also add a Shortcode block to a block theme template in the Site Editor. Preview your page before publishing.
+
+## Display the calendar inline
+
+For visitors to book directly on your page, use `mode="inline"` and allow your WordPress site in MeetCal first.
+
+- Add your exact website origin to the allowed origins in MeetCal—for example, `https://www.example.com`. Include `https://` or `http://` and any nonstandard port.
+- Use a calendar hostname that differs from your WordPress site’s hostname. If they are the same, the plugin displays a booking link instead.
+- If your site has a Content Security Policy, its `frame-src` rule must allow your calendar domain. Ask your site administrator or hosting provider if you need help with this setting.
+
+Inline calendars include a fallback booking link below the calendar.
+
+![An inline MeetCal calendar with a 15-minute meeting selected](wporg-assets/screenshot-1.png)
+
+## Troubleshooting
+
+### Nothing appears where I added the shortcode
+
+Check that you have saved a calendar and selected a default. If your shortcode includes `calendar="sales"`, the alias must match a saved calendar. An unknown or removed alias displays nothing rather than sending visitors to a different calendar.
+
+### My calendar will not save
+
+Check the hostname format and make sure the MeetCal calendar is active and public. WordPress must be able to reach MeetCal to verify it. If any calendar cannot be verified, no changes are saved.
+
+### The booking link works, but the inline calendar is blank
+
+Check the allowed website origins in MeetCal and your site’s Content Security Policy. Make sure the allowed origin matches your site’s scheme, hostname, and port.
+
+### I changed or removed a calendar alias
+
+Update any shortcodes that use the old alias. If you remove your default calendar, choose another default before saving.
+
+### I am upgrading from an older version
+
+Calendars verified in version 1.0.1 carry over as `main` and remain the default. If you are upgrading directly from version 1.0.0, save your existing hostname again to verify it.
+
+### What happens if I delete the plugin?
+
+Deleting the plugin removes its calendar settings from this WordPress site. Remove the shortcodes from your pages separately. Your existing appointments remain in MeetCal.
+
+## Privacy and the MeetCal service
+
+MeetCal is operated by Convertmax. When you save settings, WordPress sends your calendar hostnames to MeetCal for verification. This also shares your server’s IP address. No guest data or API key is sent, and the plugin makes no background requests.
+
+With a booking link, visitors connect to MeetCal when they follow the link. With an inline calendar, their browser can load MeetCal automatically and share their IP address, browser information, and your site origin. Booking details are sent to the service when visitors submit them.
+
+WordPress stores your calendar aliases, hostnames, and default choice. Explain the booking service in your site’s privacy notice and obtain any required consent before loading an inline calendar. Use link mode if visitors should choose when to connect.
+
+Read the [privacy policy](https://www.convertmax.io/privacy/), [terms of service](https://www.convertmax.io/terms/), and [full service disclosures](readme.txt).
+
+## For developers
+
+Build instructions, testing, PHP template examples, and release notes are in [CONTRIBUTING.md](CONTRIBUTING.md).
+
+Licensed under [GPLv2 or later](LICENSE.txt).
