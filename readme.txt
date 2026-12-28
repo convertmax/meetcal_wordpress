@@ -1,4 +1,4 @@
-=== MeetCal – Appointment Scheduling ===
+=== MeetCal ===
 Contributors: cbconvertmax
 Tags: scheduling, appointments, calendar, booking, meetings
 Requires at least: 6.0
@@ -36,6 +36,8 @@ MeetCal, operated by Convertmax, provides availability and processes bookings on
 Explain this service in your privacy notice and obtain any required consent before loading an embed. Use link mode if visitors should decide when to connect.
 
 [Terms of service](https://www.convertmax.io/terms/) | [Privacy policy](https://www.convertmax.io/privacy/)
+
+Source code: [https://github.com/convertmax/meetcal_wordpress](https://github.com/convertmax/meetcal_wordpress)
 
 == Installation ==
 

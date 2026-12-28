@@ -1,5 +1,7 @@
 # MeetCal for WordPress
 
+Public source: [https://github.com/convertmax/meetcal_wordpress](https://github.com/convertmax/meetcal_wordpress)
+
 The plugin uses the hosted calendar's HTTPS booking page and its embed=1 and mc_origin parameters. It never loads a remote script, forwards marketing parameters or uses API keys. See readme.txt for configuration and service disclosures.
 
 ## Insert the scheduler

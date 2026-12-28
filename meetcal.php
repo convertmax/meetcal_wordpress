@@ -1,6 +1,7 @@
 <?php
 /**
- * Plugin Name: MeetCal – Appointment Scheduling
+ * Plugin Name: MeetCal
+ * Plugin URI: https://meetcal.ai/
  * Description: Add a MeetCal booking link or inline calendar with the [meetcal] shortcode.
  * Version: 1.1.0
  * Requires at least: 6.0
